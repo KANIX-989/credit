@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CARD.xyz — Admin Panel</title>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            canvas: '#F5F6F8',
+            surface: '#FFFFFF',
+            borderline: '#E1E5EB',
+            olive: {
+              DEFAULT: '#1F3A5F',
+              dark: '#162B47',
+              lime: '#7A97BC',
+            },
+            sage: {
+              soft: '#E9EDF3',
+              muted: '#5B6573',
+            },
+            ink: '#121A26',
+            rose: {
+              soft: '#FBEAEA',
+              text: '#C44D4D',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & SUBTLE MOTION
+       ============================================================ */
+    :root {
+      --bg-page: #F5F6F8;
+      --bg-card: #FFFFFF;
+      --border: #E1E5EB;
+      --olive: #1F3A5F;
+      --olive-dark: #162B47;
+      --olive-lime: #7A97BC;
+      --sage-soft: #E9EDF3;
+      --text-primary: #121A26;
+      --text-secondary: #5B6573;
+      --rose-bg: #FBEAEA;
+      --rose-text: #C44D4D;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp minimal scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD2DC;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A9B3C1;
+    }
+
+    /* Smooth transitions */
+    .smooth-view {
+      animation: viewFade 0.28s var(--ease);
+    }
+    @keyframes viewFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-backdrop {
+      transition: opacity 0.22s var(--ease);
+    }
+    .modal-panel {
+      transition: transform 0.26s var(--ease), opacity 0.22s var(--ease);
+    }
+
+    .toast-enter {
+      animation: toastSlide 0.26s var(--ease);
+    }
+    @keyframes toastSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Active Sidebar Pill */
+    .nav-item {
+      transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    .nav-item.active {
+      background-color: var(--olive);
+      color: #FFFFFF;
+    }
+    .nav-item.active .nav-badge {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .nav-item:not(.active):hover {
+      background-color: var(--sage-soft);
+      color: var(--text-primary);
+    }
+
+    /* Subtle olive bar chart */
+    .mini-bar {
+      transition: height 0.45s var(--ease), background-color 0.2s ease;
+    }
+    .mini-bar:hover {
+      background-color: var(--olive);
+    }
+
+    /* Hide scrollbar on horizontal chip rows */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Formal corners */
+    .rounded-full:not(.w-2):not(.h-2){border-radius:8px}
+    .rounded-2xl,.rounded-3xl{border-radius:10px}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    header{height:auto!important;flex-wrap:wrap;row-gap:8px;padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:10px!important}
+    nav[aria-label="Mobile navigation"]{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+    @media (max-width:1023px){body{padding-bottom:env(safe-area-inset-bottom)}}
+    /* 16px stops iOS zooming on focus */
+    @media (max-width:767px){input,textarea,select{font-size:16px!important}}
+    #searchBox.on-mobile{display:flex;width:100%}
+    html.locked body>*:not(#loginScreen){display:none!important}
+    #loginScreen{display:none}
+    html.locked #loginScreen{display:flex;width:100%;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:20px}
+    #loginForm{width:100%;max-width:360px;background:#fff;border:1px solid #E1E5EB;border-top:4px solid #1F3A5F;border-radius:10px;padding:28px}
+    #loginForm h1{font-size:20px;font-weight:600;margin:0 0 18px}
+    #loginForm label{display:block;font-size:13px;font-weight:500;margin-bottom:14px}
+    #loginForm input{display:block;width:100%;margin-top:6px;padding:10px 12px;font-size:16px;border:1px solid #CBD2DC;border-radius:8px}
+    #loginForm button{width:100%;padding:11px;background:#1F3A5F;color:#fff;border-radius:8px;font-weight:600;cursor:pointer}
+    #loginError{color:#C44D4D;font-size:13px;min-height:20px;margin:0 0 8px}
+  </style>
+</head>
+<body class="bg-canvas text-ink min-h-screen flex flex-col lg:flex-row">
+  <div id="loginScreen">
+    <form id="loginForm">
+      <h1>CARD.xyz Admin Sign In</h1>
+      <label>Username<input id="loginUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label>Password<input id="loginPass" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" role="alert"></p>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+
+  <!-- ============================================================
+       DESKTOP LEFT SIDEBAR
+       ============================================================ -->
+  <aside
+    id="sidebar"
+    class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface border-r border-borderline sticky top-0 h-screen select-none z-30"
+  >
+    <!-- Brand -->
+    <div class="px-6 py-5 border-b border-borderline flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-olive flex items-center justify-center shrink-0">
+          <!-- Crisp Card Mark SVG -->
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-[15px] tracking-tight text-ink">CARD.xyz</span>
+            <span class="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-sage-soft text-olive">Admin</span>
+          </div>
+          <p class="text-[11px] text-sage-muted mt-0.5">Verification Console</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Main navigation">
+      <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sage-muted">Main</p>
+
+      <button data-view="dashboard" class="nav-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13.5px] font-medium text-sage-muted cursor-pointer">
+        <span class="flex items-center gap-3">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          Dashboard
+        </span>
+      </button>
+
+      <button data-view="approvals" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13.5px] font-medium text-sage-muted cursor-pointer">
+        <span class="flex items-center gap-3">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12l2 2 4-4" />
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+          </svg>
+          Card Approvals
+        </span>
+        <span id="sidebarPendingBadge" class="nav-badge font-mono tabular text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-soft text-olive">4</span>
+      </button>
+
+      <button data-view="members" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13.5px] font-medium text-sage-muted cursor-pointer">
+        <span class="flex items-center gap-3">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Members Directory
+        </span>
+      </button>
+
+      <button data-view="logs" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13.5px] font-medium text-sage-muted cursor-pointer">
+        <span class="flex items-center gap-3">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          Payment Logs
+        </span>
+      </button>
+
+      <div class="pt-5">
+        <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sage-muted">System</p>
+        <button data-view="settings" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13.5px] font-medium text-sage-muted cursor-pointer">
+          <span class="flex items-center gap-3">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Settings
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bottom Supabase Sync Status Card -->
+    <div class="p-4 border-t border-borderline">
+      <div class="rounded-xl bg-canvas border border-borderline p-3.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold text-ink">Database Sync</span>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-olive bg-sage-soft px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-olive"></span>
+            Ready
+          </span>
+        </div>
+        <p class="text-[11px] text-sage-muted leading-snug">
+          Mock state active. Connect your Supabase URL &amp; anon key in Settings.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN CONTENT AREA
+       ============================================================ -->
+  <div class="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm border-b border-borderline px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile Brand Mark -->
+        <div class="lg:hidden flex items-center gap-2 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-olive flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+          </div>
+          <span class="font-semibold text-[15px] tracking-tight text-ink">CARD.xyz</span>
+          <span class="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-sage-soft text-olive">Admin</span>
+        </div>
+
+        <div class="hidden sm:block min-w-0">
+          <h1 id="headerGreeting" class="text-[16px] font-semibold text-ink tracking-tight truncate">Welcome, Admin</h1>
+          <p id="headerSub" class="text-[11.5px] text-sage-muted truncate">Overview of card approvals, UTR proofs &amp; members</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <!-- Global Search (Desktop) -->
+        <div id="searchBox" class="hidden md:flex items-center bg-canvas border border-borderline rounded-full px-3.5 py-1.5 w-60 focus-within:border-olive transition-colors">
+          <svg class="w-4 h-4 text-sage-muted shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="globalSearch"
+            type="text"
+            placeholder="Search UTR, name, email..."
+            class="bg-transparent text-[12.5px] text-ink placeholder:text-sage-muted outline-none w-full"
+          />
+        </div>
+
+        <!-- Date Range Pill -->
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-canvas border border-borderline text-[12px] font-mono text-sage-muted tabular">
+          <svg class="w-3.5 h-3.5 text-olive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Dec 24, 2026</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button
+          id="notifBtn"
+          type="button"
+          title="Pending notifications"
+          class="relative w-9 h-9 rounded-full bg-canvas border border-borderline flex items-center justify-center text-sage-muted hover:text-ink hover:border-olive transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span id="notifDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-olive border border-white"></span>
+        </button>
+
+        <button id="signOutBtn" type="button" class="px-3 py-1.5 rounded-full border border-borderline text-[12px] font-medium">Sign out</button>
+
+        <!-- Admin Avatar -->
+        <div class="flex items-center gap-2 pl-1">
+          <div class="w-9 h-9 rounded-full bg-sage-soft border border-borderline flex items-center justify-center font-mono text-[12px] font-semibold text-olive">
+            AD
+          </div>
+          <div class="hidden xl:block leading-tight">
+            <div class="text-[12.5px] font-semibold text-ink">Admin</div>
+            <div class="text-[10.5px] text-sage-muted">Principal</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto space-y-6">
+
+      <!-- ============================================================
+           KPI METRICS ROW (4 Crisp White Minimalist Cards)
+           ============================================================ -->
+      <section aria-label="Key metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <!-- Total Members -->
+        <div class="bg-surface border border-borderline rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[12px] font-medium text-sage-muted">Total Members</span>
+            <span class="w-8 h-8 rounded-lg bg-sage-soft text-olive flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpiTotalMembers" class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-ink font-mono tabular">1,482</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage-soft text-olive font-mono tabular">+14 today</span>
+          </div>
+        </div>
+
+        <!-- New Logins Today -->
+        <div class="bg-surface border border-borderline rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[12px] font-medium text-sage-muted">New Logins Today</span>
+            <span class="w-8 h-8 rounded-lg bg-sage-soft text-olive flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpiLoginsToday" class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-ink font-mono tabular">48</span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage-soft text-olive font-mono tabular">
+              <span class="w-1.5 h-1.5 rounded-full bg-olive-lime"></span>
+              +8.2%
+            </span>
+          </div>
+        </div>
+
+        <!-- Pending CVV Approvals (Dynamic) -->
+        <div class="bg-surface border border-borderline rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[12px] font-medium text-sage-muted">Pending CVV Approvals</span>
+            <span class="w-8 h-8 rounded-lg bg-sage-soft text-olive flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpiPendingCount" class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-ink font-mono tabular">4</span>
+            <span id="kpiPendingLabel" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage-soft text-olive">Needs review</span>
+          </div>
+        </div>
+
+        <!-- Total Approved Transactions (Dynamic) -->
+        <div class="bg-surface border border-borderline rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[12px] font-medium text-sage-muted">Approved Transactions</span>
+            <span class="w-8 h-8 rounded-lg bg-sage-soft text-olive flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpiApprovedTotal" class="text-[24px] sm:text-[28px] font-semibold tracking-tight text-ink font-mono tabular">2,184</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage-soft text-olive font-mono tabular">All time</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 1: DASHBOARD (Summary Chart + Pending Preview + Quick Members)
+           ============================================================ -->
+      <section id="view-dashboard" class="smooth-view space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Weekly Approval Summary (Minimalist Olive Bar Chart) -->
+          <div class="xl:col-span-2 bg-surface border border-borderline rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+              <div>
+                <h2 class="text-[15px] font-semibold text-ink">Verification Activity</h2>
+                <p class="text-[12px] text-sage-muted mt-0.5">Cards verified &amp; CVVs unlocked over the last 7 days</p>
+              </div>
+              <div class="flex items-center gap-4 text-[11.5px] text-sage-muted">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-olive-lime"></span> Approved
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-borderline"></span> Pending
+                </span>
+              </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="grid grid-cols-7 gap-2.5 sm:gap-4 items-end h-44 pt-2 border-b border-borderline pb-3">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 58%;" title="Mon: 42 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 16%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Mon</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 76%;" title="Tue: 58 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 22%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Tue</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 64%;" title="Wed: 49 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 12%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Wed</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 92%;" title="Thu: 71 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 28%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Thu</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 70%;" title="Fri: 53 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 18%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Fri</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive-lime" style="height: 52%;" title="Sat: 38 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 10%;"></div>
+                </div>
+                <span class="text-[11px] font-mono text-sage-muted">Sat</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full max-w-[34px] h-full flex items-end justify-center gap-1">
+                  <div class="mini-bar w-3.5 rounded-t-md bg-olive" style="height: 84%;" title="Today: 64 approved"></div>
+                  <div class="w-2 rounded-t-md bg-borderline" style="height: 20%;"></div>
+                </div>
+                <span class="text-[11px] font-mono font-semibold text-ink">Today</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 text-[12px]">
+              <span class="text-sage-muted">Average verification turnaround: <strong class="text-ink font-mono">4m 18s</strong></span>
+              <button data-goto="approvals" class="text-olive font-medium hover:underline inline-flex items-center gap-1 cursor-pointer">
+                Open Approvals Queue
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Active Members Card -->
+          <div class="bg-surface border border-borderline rounded-2xl p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-[15px] font-semibold text-ink">Logged in Today</h2>
+                <p class="text-[12px] text-sage-muted mt-0.5">Recent active member sessions</p>
+              </div>
+              <button data-goto="members" class="text-[12px] font-medium text-olive hover:underline cursor-pointer">View all</button>
+            </div>
+            <div id="dashboardRecentMembers" class="space-y-3 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- Inline Approvals Queue Preview -->
+        <div class="bg-surface border border-borderline rounded-2xl overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 border-b border-borderline flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-[15px] font-semibold text-ink">Payment &amp; UTR Verification Queue</h2>
+              <p class="text-[12px] text-sage-muted mt-0.5">Approve payments to unlock card CVV inside the user's My Cards page</p>
+            </div>
+            <button data-goto="approvals" class="px-3.5 py-1.5 rounded-full bg-sage-soft text-olive text-[12px] font-medium hover:bg-olive hover:text-white transition-colors cursor-pointer">
+              Manage All
+            </button>
+          </div>
+          <div id="dashboardApprovalsTable" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 2: FULL CARD APPROVALS QUEUE
+           ============================================================ -->
+      <section id="view-approvals" class="hidden smooth-view space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[18px] font-semibold text-ink tracking-tight">Card Approvals</h2>
+            <p class="text-[12.5px] text-sage-muted mt-0.5">Verify UTR numbers and payment screenshots before unlocking CVVs</p>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-1.5 bg-surface border border-borderline p-1 rounded-full overflow-x-auto no-scrollbar" id="approvalFilterBar">
+            <button data-status="all" class="filter-pill active px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-olive text-white transition-colors cursor-pointer whitespace-nowrap">All</button>
+            <button data-status="pending" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium text-sage-muted hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Pending</button>
+            <button data-status="approved" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium text-sage-muted hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Approved</button>
+            <button data-status="rejected" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium text-sage-muted hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Rejected</button>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-borderline rounded-2xl overflow-hidden">
+          <div id="fullApprovalsContainer" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 3: MEMBERS DIRECTORY
+           ============================================================ -->
+      <section id="view-members" class="hidden smooth-view space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[18px] font-semibold text-ink tracking-tight">Members Directory</h2>
+            <p class="text-[12.5px] text-sage-muted mt-0.5">Monitor registered accounts, recent logins, order history &amp; access</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Member Search -->
+            <div class="flex items-center bg-surface border border-borderline rounded-full px-3.5 py-1.5 w-56 focus-within:border-olive transition-colors">
+              <svg class="w-4 h-4 text-sage-muted shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="memberSearchInput"
+                type="text"
+                placeholder="Filter by name or email"
+                class="bg-transparent text-[12.5px] text-ink placeholder:text-sage-muted outline-none w-full"
+              />
+            </div>
+
+            <!-- Logged in Today Toggle Pill -->
+            <button
+              id="loggedInTodayToggle"
+              type="button"
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-surface border border-borderline text-sage-muted hover:text-ink transition-colors cursor-pointer"
+            >
+              <span class="w-2 h-2 rounded-full bg-olive-lime"></span>
+              Logged in Today
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-borderline rounded-2xl overflow-hidden">
+          <div id="membersTableContainer" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 4: PAYMENT LOGS
+           ============================================================ -->
+      <section id="view-logs" class="hidden smooth-view space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[18px] font-semibold text-ink tracking-tight">Payment Logs</h2>
+            <p class="text-[12.5px] text-sage-muted mt-0.5">Audit trail of all approved and rejected UTR transactions</p>
+          </div>
+          <span class="text-[11.5px] font-mono text-sage-muted bg-surface border border-borderline px-3 py-1.5 rounded-full tabular" id="logsCountLabel">0 processed</span>
+        </div>
+
+        <div class="bg-surface border border-borderline rounded-2xl overflow-hidden">
+          <div id="paymentLogsContainer" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 5: SETTINGS (Supabase Connection Placeholder)
+           ============================================================ -->
+      <section id="view-settings" class="hidden smooth-view space-y-5 max-w-3xl">
+        <div>
+          <h2 class="text-[18px] font-semibold text-ink tracking-tight">Settings</h2>
+          <p class="text-[12.5px] text-sage-muted mt-0.5">Configure your shared Supabase database connection for this separate admin panel</p>
+        </div>
+
+        <div class="bg-surface border border-borderline rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-borderline">
+            <div>
+              <h3 class="text-[14.5px] font-semibold text-ink">Supabase Connection</h3>
+              <p class="text-[12px] text-sage-muted mt-1 leading-relaxed">
+                Paste the exact same Project URL and <code class="font-mono bg-canvas px-1.5 py-0.5 rounded text-ink">anon</code> key used by your main CARD.xyz user website. Never expose your <code class="font-mono bg-canvas px-1.5 py-0.5 rounded text-ink">service_role</code> key in the browser.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-soft text-olive text-[11px] font-mono font-medium shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-olive"></span>
+              Mock Mode
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="sbUrl" class="block text-[12px] font-medium text-ink mb-1.5">Supabase Project URL</label>
+              <input
+                id="sbUrl"
+                type="url"
+                placeholder="https://your-project-ref.supabase.co"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderline text-[13px] font-mono text-ink placeholder:text-sage-muted outline-none focus:border-olive transition-colors"
+              />
+            </div>
+
+            <div>
+              <label for="sbKey" class="block text-[12px] font-medium text-ink mb-1.5">Supabase Anon (Publishable) Key</label>
+              <input
+                id="sbKey"
+                type="password"
+                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderline text-[13px] font-mono text-ink placeholder:text-sage-muted outline-none focus:border-olive transition-colors"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div class="rounded-xl bg-canvas border border-borderline p-3.5">
+                <div class="text-[11px] font-medium text-sage-muted uppercase tracking-wider">Auth Role Gate</div>
+                <div class="text-[13px] font-mono text-ink mt-1">profiles.role === 'admin'</div>
+              </div>
+              <div class="rounded-xl bg-canvas border border-borderline p-3.5">
+                <div class="text-[11px] font-medium text-sage-muted uppercase tracking-wider">Orders Table</div>
+                <div class="text-[13px] font-mono text-ink mt-1">public.card_orders</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2 border-t border-borderline">
+            <button id="testConnBtn" type="button" class="px-4 py-2 rounded-full bg-canvas border border-borderline text-[12.5px] font-medium text-ink hover:border-olive transition-colors cursor-pointer">
+              Test Connection
+            </button>
+            <button id="saveSettingsBtn" type="button" class="px-5 py-2 rounded-full bg-olive text-white text-[12.5px] font-medium hover:bg-olive-dark transition-colors cursor-pointer">
+              Save Configuration
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================
+       MOBILE BOTTOM NAVIGATION DOCK
+       ============================================================ -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-borderline px-2 py-1.5 flex items-center justify-around" aria-label="Mobile navigation">
+    <button data-view="dashboard" class="mobile-nav-item active flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-olive text-[10.5px] font-medium">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Home</span>
+    </button>
+    <button data-view="approvals" class="mobile-nav-item relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sage-muted text-[10.5px] font-medium">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+      <span>Approvals</span>
+      <span id="mobilePendingBadge" class="absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-olive text-white font-mono text-[9.5px] flex items-center justify-center">4</span>
+    </button>
+    <button data-view="members" class="mobile-nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sage-muted text-[10.5px] font-medium">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span>Members</span>
+    </button>
+    <button data-view="logs" class="mobile-nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sage-muted text-[10.5px] font-medium">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Logs</span>
+    </button>
+    <button data-view="settings" class="mobile-nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-sage-muted text-[10.5px] font-medium">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       MODAL 1: VIEW PAYMENT PROOF
+       ============================================================ -->
+  <div id="proofModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px] modal-backdrop">
+    <div class="bg-surface border border-borderline rounded-2xl w-full max-w-lg overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between">
+        <div>
+          <h3 class="text-[15px] font-semibold text-ink">Payment Proof Verification</h3>
+          <p id="proofModalSub" class="text-[12px] text-sage-muted mt-0.5"></p>
+        </div>
+        <button data-close="proofModal" class="w-8 h-8 rounded-full bg-canvas text-sage-muted hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Full Receipt Preview -->
+        <div class="rounded-xl border border-borderline bg-canvas p-2 flex items-center justify-center overflow-hidden">
+          <img id="proofModalImg" src="" alt="Payment receipt screenshot" class="w-full max-h-72 object-contain rounded-lg" />
+        </div>
+
+        <!-- Metadata -->
+        <div class="grid grid-cols-2 gap-3 text-[12px]">
+          <div class="rounded-xl bg-canvas border border-borderline p-3">
+            <div class="text-sage-muted text-[11px]">UTR / Transaction ID</div>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <span id="proofModalUtr" class="font-mono font-semibold text-ink tabular truncate"></span>
+              <button id="proofCopyUtrBtn" type="button" class="text-olive text-[11px] font-medium hover:underline cursor-pointer shrink-0">Copy</button>
+            </div>
+          </div>
+          <div class="rounded-xl bg-canvas border border-borderline p-3">
+            <div class="text-sage-muted text-[11px]">Card Tier &amp; Amount</div>
+            <div id="proofModalTier" class="font-semibold text-ink mt-1 font-mono tabular"></div>
+          </div>
+        </div>
+
+        <div id="proofModalActions" class="flex items-center justify-end gap-2.5 pt-2 border-t border-borderline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: REJECT WITH REASON
+       ============================================================ -->
+  <div id="rejectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px] modal-backdrop">
+    <div class="bg-surface border border-borderline rounded-2xl w-full max-w-md overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between">
+        <h3 class="text-[15px] font-semibold text-ink">Reject Payment Request</h3>
+        <button data-close="rejectModal" class="w-8 h-8 rounded-full bg-canvas text-sage-muted hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-[13px] text-sage-muted leading-relaxed">
+          Rejecting <strong id="rejectTargetName" class="text-ink"></strong>'s card request will show <span class="text-rose-text font-medium">Rejected</span> inside their My Cards section and keep the CVV locked.
+        </p>
+        <div>
+          <label for="rejectReasonInput" class="block text-[12px] font-medium text-ink mb-1.5">Reason (optional)</label>
+          <textarea
+            id="rejectReasonInput"
+            rows="3"
+            placeholder="e.g., UTR number not found or screenshot amount mismatch"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-borderline text-[13px] text-ink placeholder:text-sage-muted outline-none focus:border-rose-text transition-colors resize-none"
+          ></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button data-close="rejectModal" type="button" class="px-4 py-2 rounded-full bg-canvas border border-borderline text-[12.5px] font-medium text-ink hover:border-olive cursor-pointer">Cancel</button>
+          <button id="confirmRejectBtn" type="button" class="px-4 py-2 rounded-full bg-rose-soft text-rose-text text-[12.5px] font-semibold hover:bg-rose-text hover:text-white transition-colors cursor-pointer">Confirm Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: REMOVE MEMBER CONFIRMATION
+       ============================================================ -->
+  <div id="removeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px] modal-backdrop">
+    <div class="bg-surface border border-borderline rounded-2xl w-full max-w-sm overflow-hidden modal-panel">
+      <div class="p-5 space-y-4">
+        <div class="w-10 h-10 rounded-full bg-rose-soft text-rose-text flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </div>
+        <div>
+          <h3 class="text-[15px] font-semibold text-ink">Remove member?</h3>
+          <p class="text-[12.5px] text-sage-muted mt-1 leading-relaxed">
+            This will remove <strong id="removeTargetName" class="text-ink"></strong> from the Members Directory and revoke their access.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button data-close="removeModal" type="button" class="px-4 py-2 rounded-full bg-canvas border border-borderline text-[12.5px] font-medium text-ink hover:border-olive cursor-pointer">Cancel</button>
+          <button id="confirmRemoveBtn" type="button" class="px-4 py-2 rounded-full bg-rose-text text-white text-[12.5px] font-medium hover:opacity-90 transition-opacity cursor-pointer">Remove Member</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 4: MEMBER ORDER HISTORY
+       ============================================================ -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px] modal-backdrop">
+    <div class="bg-surface border border-borderline rounded-2xl w-full max-w-md overflow-hidden modal-panel">
+      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between">
+        <div>
+          <h3 id="historyModalName" class="text-[15px] font-semibold text-ink">Member History</h3>
+          <p id="historyModalEmail" class="text-[12px] text-sage-muted"></p>
+        </div>
+        <button data-close="historyModal" class="w-8 h-8 rounded-full bg-canvas text-sage-muted hover:text-ink flex items-center justify-center cursor-pointer" aria-label="Close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="historyModalBody" class="p-5 space-y-3 max-h-96 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST NOTIFICATION CONTAINER
+       ============================================================ -->
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ============================================================
+       APPLICATION STATE & INTERACTIVE LOGIC
+       ============================================================ -->
+  <script>
+    /* ------------------------------------------------------------
+       1. MOCK DATA (Structured cleanly for Supabase hookup later)
+       ------------------------------------------------------------ */
+    const generateReceiptSvg = (utr, amount, name, time) => {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320">
+          <rect width="520" height="320" fill="#F5F6F8"/>
+          <rect x="24" y="20" width="472" height="280" rx="16" fill="#FFFFFF" stroke="#E1E5EB" stroke-width="2"/>
+          <rect x="24" y="20" width="472" height="64" rx="16" fill="#E9EDF3"/>
+          <rect x="24" y="64" width="472" height="20" fill="#E9EDF3"/>
+          <circle cx="62" cy="52" r="16" fill="#1F3A5F"/>
+          <path d="M55 52l5 5 9-9" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="90" y="48" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#121A26">UPI Payment Successful</text>
+          <text x="90" y="66" font-family="Inter, sans-serif" font-size="12" fill="#5B6573">${time}</text>
+          <text x="48" y="128" font-family="Inter, sans-serif" font-size="13" fill="#5B6573">Amount Paid</text>
+          <text x="48" y="160" font-family="JetBrains Mono, monospace" font-size="32" font-weight="700" fill="#121A26">${amount}</text>
+          <line x1="48" y1="184" x2="472" y2="184" stroke="#E1E5EB" stroke-width="1.5"/>
+          <text x="48" y="212" font-family="Inter, sans-serif" font-size="12" fill="#5B6573">Paid By</text>
+          <text x="472" y="212" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#121A26">${name}</text>
+          <text x="48" y="242" font-family="Inter, sans-serif" font-size="12" fill="#5B6573">Merchant</text>
+          <text x="472" y="242" text-anchor="end" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#121A26">CARD.xyz Staging</text>
+          <text x="48" y="272" font-family="Inter, sans-serif" font-size="12" fill="#5B6573">UTR / Ref No.</text>
+          <text x="472" y="272" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#1F3A5F">${utr}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    };
+
+    const state = {
+      activeView: 'dashboard',
+      approvalFilter: 'all',
+      globalQuery: '',
+      memberQuery: '',
+      loggedInTodayOnly: false,
+      baseTotalMembers: 1482,
+      baseApprovedCount: 2184,
+      pendingActionOrderId: null,
+      pendingRemoveMemberId: null,
+      orders: [
+        {
+          id: 'ORD-9041',
+          userId: 'usr-1',
+          userName: 'Alexander Wright',
+          email: 'alex.w@gmail.com',
+          tier: 'Platinum',
+          amount: '$149.00',
+          utr: '829411048291',
+          submittedAt: '12m ago',
+          status: 'pending',
+          reason: '',
+          proofUrl: generateReceiptSvg('829411048291', '$149.00', 'Alexander Wright', 'Dec 24, 2026 · 01:52 AM'),
+        },
+        {
+          id: 'ORD-9040',
+          userId: 'usr-2',
+          userName: 'Sarah Chen',
+          email: 's.chen@tech.io',
+          tier: 'Gold',
+          amount: '$79.00',
+          utr: '304918274012',
+          submittedAt: '34m ago',
+          status: 'pending',
+          reason: '',
+          proofUrl: generateReceiptSvg('304918274012', '$79.00', 'Sarah Chen', 'Dec 24, 2026 · 01:30 AM'),
+        },
+        {
+          id: 'ORD-9039',
+          userId: 'usr-3',
+          userName: 'Rohan Sharma',
+          email: 'rohan.s@outlook.com',
+          tier: 'Silver',
+          amount: '$39.00',
+          utr: '119284710492',
+          submittedAt: '1h ago',
+          status: 'pending',
+          reason: '',
+          proofUrl: generateReceiptSvg('119284710492', '$39.00', 'Rohan Sharma', 'Dec 24, 2026 · 01:02 AM'),
+        },
+        {
+          id: 'ORD-9038',
+          userId: 'usr-4',
+          userName: 'Elena Rostova',
+          email: 'elena.r@pay.org',
+          tier: 'Platinum',
+          amount: '$149.00',
+          utr: '774102938471',
+          submittedAt: '2h ago',
+          status: 'pending',
+          reason: '',
+          proofUrl: generateReceiptSvg('774102938471', '$149.00', 'Elena Rostova', 'Dec 23, 2026 · 11:58 PM'),
+        },
+        {
+          id: 'ORD-9035',
+          userId: 'usr-5',
+          userName: 'David Kim',
+          email: 'david.k@studio.co',
+          tier: 'Gold',
+          amount: '$79.00',
+          utr: '662918304912',
+          submittedAt: 'Yesterday',
+          status: 'approved',
+          reason: '',
+          proofUrl: generateReceiptSvg('662918304912', '$79.00', 'David Kim', 'Dec 23, 2026 · 06:14 PM'),
+        },
+        {
+          id: 'ORD-9032',
+          userId: 'usr-6',
+          userName: 'Priya Nair',
+          email: 'priya.nair@mail.in',
+          tier: 'Silver',
+          amount: '$39.00',
+          utr: '449012837465',
+          submittedAt: 'Dec 22',
+          status: 'rejected',
+          reason: 'UTR reference not found in bank statement.',
+          proofUrl: generateReceiptSvg('449012837465', '$39.00', 'Priya Nair', 'Dec 22, 2026 · 04:40 PM'),
+        },
+      ],
+      members: [
+        { id: 'usr-1', name: 'Alexander Wright', email: 'alex.w@gmail.com', role: 'user', joined: 'Nov 14, 2026', lastLogin: '10m ago', loggedInToday: true },
+        { id: 'usr-2', name: 'Sarah Chen', email: 's.chen@tech.io', role: 'user', joined: 'Nov 28, 2026', lastLogin: '24m ago', loggedInToday: true },
+        { id: 'usr-3', name: 'Rohan Sharma', email: 'rohan.s@outlook.com', role: 'user', joined: 'Dec 03, 2026', lastLogin: '48m ago', loggedInToday: true },
+        { id: 'usr-4', name: 'Elena Rostova', email: 'elena.r@pay.org', role: 'user', joined: 'Dec 09, 2026', lastLogin: '2h ago', loggedInToday: true },
+        { id: 'usr-5', name: 'David Kim', email: 'david.k@studio.co', role: 'user', joined: 'Oct 22, 2026', lastLogin: 'Yesterday', loggedInToday: false },
+        { id: 'usr-6', name: 'Priya Nair', email: 'priya.nair@mail.in', role: 'user', joined: 'Dec 11, 2026', lastLogin: '2 days ago', loggedInToday: false },
+        { id: 'usr-7', name: 'Marcus Vance', email: 'marcus.v@net.com', role: 'user', joined: 'Sep 18, 2026', lastLogin: '3 days ago', loggedInToday: false },
+      ],
+    };
+
+    /* ------------------------------------------------------------
+       2. UTILITIES (Clipboard, Toasts, Badges, Modals)
+       ------------------------------------------------------------ */
+    function copyText(text, label = 'Copied to clipboard') {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(label, 'success');
+      } catch (err) {
+        showToast('Unable to copy UTR', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles =
+        type === 'error'
+          ? 'bg-rose-soft border-rose-text/30 text-rose-text'
+          : 'bg-surface border-borderline text-ink';
+      const dotColor = type === 'error' ? 'bg-rose-text' : 'bg-olive';
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-full border text-[12.5px] font-medium shadow-sm ${styles}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function initials(name) {
+      return name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+    }
+
+    function tierPill(tier) {
+      const map = {
+        Platinum: 'bg-canvas text-ink border-borderline',
+        Gold: 'bg-[#F8F4E6] text-[#7A6320] border-[#EAE0C1]',
+        Silver: 'bg-[#F2F4F3] text-[#4C5650] border-[#DCE1DE]',
+      };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${map[tier] || map.Silver}">${tier}</span>`;
+    }
+
+    function statusPill(status) {
+      if (status === 'approved') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-soft text-olive"><span class="w-1.5 h-1.5 rounded-full bg-olive"></span>Approved</span>`;
+      }
+      if (status === 'rejected') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-soft text-rose-text"><span class="w-1.5 h-1.5 rounded-full bg-rose-text"></span>Rejected</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F3E6] text-[#8B6F1F]"><span class="w-1.5 h-1.5 rounded-full bg-[#C4A13B]"></span>Pending</span>`;
+    }
+
+    /* ------------------------------------------------------------
+       3. KPI & BADGE SYNC
+       ------------------------------------------------------------ */
+    function updateKPIs() {
+      const pendingCount = state.orders.filter((o) => o.status === 'pending').length;
+      const newlyApproved = state.orders.filter((o) => o.status === 'approved').length - 1;
+      const activeToday = state.members.filter((m) => m.loggedInToday).length;
+
+      document.getElementById('kpiTotalMembers').textContent = state.baseTotalMembers.toLocaleString();
+      document.getElementById('kpiLoginsToday').textContent = String(44 + activeToday);
+      document.getElementById('kpiPendingCount').textContent = String(pendingCount);
+      document.getElementById('kpiPendingLabel').textContent = pendingCount === 0 ? 'All clear' : 'Needs review';
+      document.getElementById('kpiApprovedTotal').textContent = (state.baseApprovedCount + newlyApproved).toLocaleString();
+
+      document.getElementById('sidebarPendingBadge').textContent = String(pendingCount);
+      const mobileBadge = document.getElementById('mobilePendingBadge');
+      mobileBadge.textContent = String(pendingCount);
+      mobileBadge.classList.toggle('hidden', pendingCount === 0);
+      document.getElementById('notifDot').classList.toggle('hidden', pendingCount === 0);
+    }
+
+    /* ------------------------------------------------------------
+       4. RENDERERS
+       ------------------------------------------------------------ */
+    function buildApprovalsTableHTML(list) {
+      if (list.length === 0) {
+        return `
+          <div class="py-12 px-4 text-center">
+            <div class="w-10 h-10 rounded-full bg-sage-soft text-olive mx-auto flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <p class="text-[13.5px] font-medium text-ink">No matching payment requests</p>
+            <p class="text-[12px] text-sage-muted mt-0.5">Try clearing your search or switching status filters.</p>
+          </div>`;
+      }
+
+      const rows = list
+        .map(
+          (o) => `
+        <tr class="border-b border-borderline last:border-b-0 hover:bg-canvas/55 transition-colors">
+          <td class="px-5 py-3.5 whitespace-nowrap">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-sage-soft text-olive font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                ${initials(o.userName)}
+              </div>
+              <div class="leading-tight">
+                <div class="text-[13px] font-medium text-ink">${o.userName}</div>
+                <div class="text-[11.5px] text-sage-muted">${o.email}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              ${tierPill(o.tier)}
+              <span class="text-[11.5px] font-mono text-sage-muted tabular">${o.amount}</span>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-canvas border border-borderline">
+              <span class="font-mono text-[12px] text-ink tabular">${o.utr}</span>
+              <button data-copy-utr="${o.utr}" type="button" title="Copy UTR" class="text-sage-muted hover:text-olive cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <div class="flex items-center gap-2.5">
+              <img src="${o.proofUrl}" alt="Receipt" class="w-11 h-7 rounded border border-borderline object-cover bg-canvas shrink-0" />
+              <button data-view-proof="${o.id}" type="button" class="text-[12px] font-medium text-olive hover:underline cursor-pointer">View Proof</button>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            ${statusPill(o.status)}
+            <div class="text-[10.5px] text-sage-muted mt-0.5">${o.submittedAt}</div>
+          </td>
+          <td class="px-5 py-3.5 whitespace-nowrap text-right">
+            ${
+              o.status === 'pending'
+                ? `
+              <div class="inline-flex items-center gap-2">
+                <button data-approve="${o.id}" type="button" class="px-3.5 py-1.5 rounded-full bg-olive text-white text-[12px] font-medium hover:bg-olive-dark transition-colors cursor-pointer">
+                  Approve
+                </button>
+                <button data-reject="${o.id}" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-soft text-rose-text text-[12px] font-medium hover:bg-rose-text hover:text-white transition-colors cursor-pointer">
+                  Reject
+                </button>
+              </div>`
+                : `<span class="text-[11.5px] text-sage-muted font-mono">${o.status === 'approved' ? 'CVV Unlocked' : 'Locked'}</span>`
+            }
+          </td>
+        </tr>`
+        )
+        .join('');
+
+      return `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderline bg-canvas/60 text-[11px] font-semibold uppercase tracking-wider text-sage-muted">
+              <th class="px-5 py-3">User / Email</th>
+              <th class="px-4 py-3">Card Tier</th>
+              <th class="px-4 py-3">UTR / Transaction ID</th>
+              <th class="px-4 py-3">Payment Proof</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderApprovals() {
+      const q = state.globalQuery.toLowerCase().trim();
+      const matchesQuery = (o) =>
+        !q ||
+        o.userName.toLowerCase().includes(q) ||
+        o.email.toLowerCase().includes(q) ||
+        o.utr.toLowerCase().includes(q);
+
+      // Dashboard preview shows pending first (up to 4)
+      const dashList = [...state.orders]
+        .filter(matchesQuery)
+        .sort((a, b) => (a.status === 'pending' ? -1 : b.status === 'pending' ? 1 : 0))
+        .slice(0, 4);
+      document.getElementById('dashboardApprovalsTable').innerHTML = buildApprovalsTableHTML(dashList);
+
+      // Full Approvals view obeys status filter
+      const fullList = state.orders.filter((o) => {
+        const statusOk = state.approvalFilter === 'all' || o.status === state.approvalFilter;
+        return statusOk && matchesQuery(o);
+      });
+      document.getElementById('fullApprovalsContainer').innerHTML = buildApprovalsTableHTML(fullList);
+    }
+
+    function renderDashboardRecentMembers() {
+      const container = document.getElementById('dashboardRecentMembers');
+      const active = state.members.filter((m) => m.loggedInToday).slice(0, 4);
+      container.innerHTML = active
+        .map(
+          (m) => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-canvas border border-borderline">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-surface border border-borderline text-olive font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+              ${initials(m.name)}
+            </div>
+            <div class="min-w-0 leading-tight">
+              <div class="text-[12.5px] font-medium text-ink truncate">${m.name}</div>
+              <div class="text-[11px] text-sage-muted truncate">${m.email}</div>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-olive shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-olive-lime"></span>
+            ${m.lastLogin}
+          </span>
+        </div>`
+        )
+        .join('');
+    }
+
+    function renderMembers() {
+      const q = (state.memberQuery || state.globalQuery).toLowerCase().trim();
+      const filtered = state.members.filter((m) => {
+        const matchQ = !q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q);
+        const matchToday = !state.loggedInTodayOnly || m.loggedInToday;
+        return matchQ && matchToday;
+      });
+
+      const container = document.getElementById('membersTableContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 px-4 text-center">
+            <p class="text-[13.5px] font-medium text-ink">No members found</p>
+            <p class="text-[12px] text-sage-muted mt-0.5">Try turning off the Logged in Today filter or updating your search.</p>
+          </div>`;
+        return;
+      }
+
+      const rows = filtered
+        .map(
+          (m) => `
+        <tr class="border-b border-borderline last:border-b-0 hover:bg-canvas/55 transition-colors">
+          <td class="px-5 py-3.5 whitespace-nowrap">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-sage-soft text-olive font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+                ${initials(m.name)}
+              </div>
+              <div class="leading-tight">
+                <div class="text-[13px] font-medium text-ink">${m.name}</div>
+                <div class="text-[11.5px] text-sage-muted">${m.email}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-canvas border border-borderline text-sage-muted">${m.role}</span>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap text-[12px] font-mono text-sage-muted tabular">${m.joined}</td>
+          <td class="px-4 py-3.5 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1.5 text-[12px] font-mono tabular ${m.loggedInToday ? 'text-olive font-medium' : 'text-sage-muted'}">
+              ${m.loggedInToday ? '<span class="w-1.5 h-1.5 rounded-full bg-olive-lime"></span>' : ''}
+              ${m.lastLogin}
+            </span>
+          </td>
+          <td class="px-5 py-3.5 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-2">
+              <button data-member-history="${m.id}" type="button" class="px-3 py-1.5 rounded-full bg-canvas border border-borderline text-[12px] font-medium text-ink hover:border-olive transition-colors cursor-pointer">
+                Orders
+              </button>
+              <button data-remove-member="${m.id}" type="button" class="px-3 py-1.5 rounded-full bg-rose-soft text-rose-text text-[12px] font-medium hover:bg-rose-text hover:text-white transition-colors cursor-pointer">
+                Remove
+              </button>
+            </div>
+          </td>
+        </tr>`
+        )
+        .join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderline bg-canvas/60 text-[11px] font-semibold uppercase tracking-wider text-sage-muted">
+              <th class="px-5 py-3">Member</th>
+              <th class="px-4 py-3">Role</th>
+              <th class="px-4 py-3">Joined</th>
+              <th class="px-4 py-3">Last Login</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderLogs() {
+      const lq = state.globalQuery.toLowerCase().trim();
+      const processed = state.orders.filter((o) => o.status !== 'pending' && (!lq || [o.userName, o.email, o.utr].some((v) => v.toLowerCase().includes(lq))));
+      document.getElementById('logsCountLabel').textContent = `${processed.length} processed`;
+      const container = document.getElementById('paymentLogsContainer');
+
+      if (processed.length === 0) {
+        container.innerHTML = `<div class="py-12 text-center text-[13px] text-sage-muted">No processed transactions yet.</div>`;
+        return;
+      }
+
+      const rows = processed
+        .map(
+          (o) => `
+        <tr class="border-b border-borderline last:border-b-0">
+          <td class="px-5 py-3.5 whitespace-nowrap">
+            <div class="text-[13px] font-medium text-ink">${o.userName}</div>
+            <div class="text-[11.5px] text-sage-muted">${o.email}</div>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">${tierPill(o.tier)}</td>
+          <td class="px-4 py-3.5 whitespace-nowrap font-mono text-[12px] text-ink tabular">${o.utr}</td>
+          <td class="px-4 py-3.5 whitespace-nowrap font-mono text-[12px] text-ink tabular">${o.amount}</td>
+          <td class="px-4 py-3.5 whitespace-nowrap">${statusPill(o.status)}</td>
+          <td class="px-5 py-3.5 text-[12px] text-sage-muted">
+            ${o.status === 'rejected' && o.reason ? o.reason : 'Verified & unlocked CVV'}
+          </td>
+        </tr>`
+        )
+        .join('');
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-borderline bg-canvas/60 text-[11px] font-semibold uppercase tracking-wider text-sage-muted">
+              <th class="px-5 py-3">User</th>
+              <th class="px-4 py-3">Tier</th>
+              <th class="px-4 py-3">UTR</th>
+              <th class="px-4 py-3">Amount</th>
+              <th class="px-4 py-3">Decision</th>
+              <th class="px-5 py-3">Notes</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderApprovals();
+      renderDashboardRecentMembers();
+      renderMembers();
+      renderLogs();
+    }
+
+    /* ------------------------------------------------------------
+       5. NAVIGATION SWITCHER
+       ------------------------------------------------------------ */
+    function switchView(view) {
+      state.activeView = view;
+      ['dashboard', 'approvals', 'members', 'logs', 'settings'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.querySelectorAll('.mobile-nav-item').forEach((btn) => {
+        const isAct = btn.dataset.view === view;
+        btn.classList.toggle('text-olive', isAct);
+        btn.classList.toggle('text-sage-muted', !isAct);
+      });
+
+      const titles = {
+        dashboard: ['Welcome, Admin', 'Overview of card approvals, UTR proofs & members'],
+        approvals: ['Card Approvals', 'Verify UTR numbers & payment receipts to unlock CVVs'],
+        members: ['Members Directory', 'Manage registered users, recent logins & account access'],
+        logs: ['Payment Logs', 'Complete history of approved and rejected transactions'],
+        settings: ['Settings', 'Connect your separate admin panel to Supabase'],
+      };
+      document.getElementById('headerGreeting').textContent = titles[view][0];
+      document.getElementById('headerSub').textContent = titles[view][1];
+    }
+
+    /* ------------------------------------------------------------
+       6. ACTIONS (Approve, Reject, View Proof, History, Remove)
+       ------------------------------------------------------------ */
+    function approveOrder(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = 'approved';
+      order.reason = '';
+      closeModal('proofModal');
+      renderAll();
+      showToast(`Approved ${order.userName} · CVV unlocked`);
+    }
+
+    function openRejectModal(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      state.pendingActionOrderId = orderId;
+      document.getElementById('rejectTargetName').textContent = order.userName;
+      document.getElementById('rejectReasonInput').value = '';
+      closeModal('proofModal');
+      openModal('rejectModal');
+    }
+
+    function openProofModal(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      document.getElementById('proofModalSub').textContent = `${order.userName} · ${order.email}`;
+      document.getElementById('proofModalImg').src = order.proofUrl;
+      document.getElementById('proofModalUtr').textContent = order.utr;
+      document.getElementById('proofModalTier').textContent = `${order.tier} · ${order.amount}`;
+      document.getElementById('proofCopyUtrBtn').onclick = () => copyText(order.utr, 'UTR copied to clipboard');
+
+      const actionsEl = document.getElementById('proofModalActions');
+      if (order.status === 'pending') {
+        actionsEl.innerHTML = `
+          <button data-reject="${order.id}" type="button" class="px-4 py-2 rounded-full bg-rose-soft text-rose-text text-[12.5px] font-medium hover:bg-rose-text hover:text-white transition-colors cursor-pointer">Reject</button>
+          <button data-approve="${order.id}" type="button" class="px-5 py-2 rounded-full bg-olive text-white text-[12.5px] font-medium hover:bg-olive-dark transition-colors cursor-pointer">Approve &amp; Unlock CVV</button>
+        `;
+      } else {
+        actionsEl.innerHTML = `${statusPill(order.status)}`;
+      }
+      openModal('proofModal');
+    }
+
+    function openHistoryModal(memberId) {
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return;
+      const userOrders = state.orders.filter((o) => o.userId === memberId);
+      document.getElementById('historyModalName').textContent = member.name;
+      document.getElementById('historyModalEmail').textContent = `${member.email} · Joined ${member.joined}`;
+      const body = document.getElementById('historyModalBody');
+
+      if (userOrders.length === 0) {
+        body.innerHTML = `<p class="text-[13px] text-sage-muted text-center py-6">No card orders submitted yet.</p>`;
+      } else {
+        body.innerHTML = userOrders
+          .map(
+            (o) => `
+          <div class="p-3.5 rounded-xl bg-canvas border border-borderline flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                ${tierPill(o.tier)}
+                <span class="font-mono text-[12px] text-ink tabular">${o.amount}</span>
+              </div>
+              <div class="font-mono text-[11px] text-sage-muted mt-1.5 tabular">UTR: ${o.utr}</div>
+            </div>
+            <div class="text-right">
+              ${statusPill(o.status)}
+              <div class="text-[10.5px] text-sage-muted mt-1">${o.submittedAt}</div>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+      openModal('historyModal');
+    }
+
+    /* ------------------------------------------------------------
+       7. EVENT LISTENERS
+       ------------------------------------------------------------ */
+    document.addEventListener('click', (e) => {
+      const viewBtn = e.target.closest('[data-view]');
+      if (viewBtn) return switchView(viewBtn.dataset.view);
+
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) return switchView(gotoBtn.dataset.goto);
+
+      const copyBtn = e.target.closest('[data-copy-utr]');
+      if (copyBtn) return copyText(copyBtn.dataset.copyUtr, `UTR ${copyBtn.dataset.copyUtr} copied`);
+
+      const proofBtn = e.target.closest('[data-view-proof]');
+      if (proofBtn) return openProofModal(proofBtn.dataset.viewProof);
+
+      const approveBtn = e.target.closest('[data-approve]');
+      if (approveBtn) return approveOrder(approveBtn.dataset.approve);
+
+      const rejectBtn = e.target.closest('[data-reject]');
+      if (rejectBtn) return openRejectModal(rejectBtn.dataset.reject);
+
+      const historyBtn = e.target.closest('[data-member-history]');
+      if (historyBtn) return openHistoryModal(historyBtn.dataset.memberHistory);
+
+      const removeBtn = e.target.closest('[data-remove-member]');
+      if (removeBtn) {
+        const m = state.members.find((x) => x.id === removeBtn.dataset.removeMember);
+        if (!m) return;
+        state.pendingRemoveMemberId = m.id;
+        document.getElementById('removeTargetName').textContent = m.name;
+        openModal('removeModal');
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) return closeModal(closeBtn.dataset.close);
+
+      // Click backdrop to dismiss modal
+      if (e.target.classList.contains('modal-backdrop')) {
+        e.target.classList.add('hidden');
+      }
+    });
+
+    // Approval Status Filter Pills
+    document.getElementById('approvalFilterBar').addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      state.approvalFilter = pill.dataset.status;
+      document.querySelectorAll('.filter-pill').forEach((p) => {
+        const act = p === pill;
+        p.classList.toggle('bg-olive', act);
+        p.classList.toggle('text-white', act);
+        p.classList.toggle('text-sage-muted', !act);
+      });
+      renderApprovals();
+    });
+
+    // Confirm Reject
+    document.getElementById('confirmRejectBtn').addEventListener('click', () => {
+      const order = state.orders.find((o) => o.id === state.pendingActionOrderId);
+      if (!order) return;
+      order.status = 'rejected';
+      order.reason = document.getElementById('rejectReasonInput').value.trim() || 'Rejected by admin';
+      closeModal('rejectModal');
+      renderAll();
+      showToast(`Rejected ${order.userName}'s request`, 'error');
+    });
+
+    // Confirm Remove Member
+    document.getElementById('confirmRemoveBtn').addEventListener('click', () => {
+      const idx = state.members.findIndex((m) => m.id === state.pendingRemoveMemberId);
+      if (idx === -1) return;
+      const [removed] = state.members.splice(idx, 1);
+      state.baseTotalMembers = Math.max(0, state.baseTotalMembers - 1);
+      closeModal('removeModal');
+      renderAll();
+      showToast(`Removed ${removed.name} from directory`, 'error');
+    });
+
+    // Search Inputs
+    document.getElementById('globalSearch').addEventListener('input', (e) => {
+      state.globalQuery = e.target.value;
+      renderApprovals();
+      renderMembers();
+      renderLogs();
+    });
+
+    document.getElementById('memberSearchInput').addEventListener('input', (e) => {
+      state.memberQuery = e.target.value;
+      renderMembers();
+    });
+
+    // Logged in Today Toggle
+    document.getElementById('loggedInTodayToggle').addEventListener('click', (e) => {
+      state.loggedInTodayOnly = !state.loggedInTodayOnly;
+      const btn = e.currentTarget;
+      btn.classList.toggle('bg-olive', state.loggedInTodayOnly);
+      btn.classList.toggle('text-white', state.loggedInTodayOnly);
+      btn.classList.toggle('border-olive', state.loggedInTodayOnly);
+      btn.classList.toggle('bg-surface', !state.loggedInTodayOnly);
+      btn.classList.toggle('text-sage-muted', !state.loggedInTodayOnly);
+      renderMembers();
+    });
+
+    // Notification Bell shortcut
+    document.getElementById('notifBtn').addEventListener('click', () => {
+      const pending = state.orders.filter((o) => o.status === 'pending').length;
+      showToast(pending > 0 ? `${pending} pending payment proof(s) waiting` : 'All approvals are up to date');
+      switchView('approvals');
+    });
+
+    // Settings actions
+    document.getElementById('testConnBtn').addEventListener('click', () => {
+      const url = document.getElementById('sbUrl').value.trim();
+      showToast(url ? 'URL format looks valid — ready to wire SDK' : 'Enter your Supabase Project URL first', url ? 'success' : 'error');
+    });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      showToast('Supabase configuration saved locally');
+    });
+
+    // Search moves to its own row on phones
+    const box = document.getElementById('searchBox');
+    const home = box.parentElement, header = box.closest('header');
+    const phone = window.matchMedia('(max-width: 767px)');
+    const placeSearch = () => {
+      box.classList.toggle('on-mobile', phone.matches);
+      phone.matches ? header.appendChild(box) : home.prepend(box);
+    };
+    phone.addEventListener ? phone.addEventListener('change', placeSearch) : phone.addListener(placeSearch);
+    placeSearch();
+
+    // Front-end gate only, not real security
+    const root = document.documentElement;
+    try { if (sessionStorage.getItem('cardAuth')) root.classList.remove('locked'); } catch (e) {}
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ok = document.getElementById('loginUser').value.trim() === 'vansh' && document.getElementById('loginPass').value === 'vansh@989';
+      document.getElementById('loginError').textContent = ok ? '' : 'Incorrect username or password.';
+      if (!ok) return;
+      try { sessionStorage.setItem('cardAuth', '1'); } catch (err) {}
+      e.target.reset();
+      root.classList.remove('locked');
+    });
+    document.getElementById('signOutBtn').addEventListener('click', () => {
+      try { sessionStorage.removeItem('cardAuth'); } catch (err) {}
+      root.classList.add('locked');
+    });
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
